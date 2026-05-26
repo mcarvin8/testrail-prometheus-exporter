@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.5](https://github.com/mcarvin8/testrail-prometheus-exporter/compare/v1.1.4...v1.1.5) (2026-05-26)
+
+
+### Bug Fixes
+
+* **docker:** add open container labels ([34546cf](https://github.com/mcarvin8/testrail-prometheus-exporter/commit/34546cf13228da97f8a8de0d929c7644478b5150))
+
 ## [1.1.4](https://github.com/mcarvin8/testrail-prometheus-exporter/compare/v1.1.3...v1.1.4) (2026-03-13)
 
 
