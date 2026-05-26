@@ -9,6 +9,12 @@ COPY README.md /app/testrail-prometheus-exporter
 COPY LICENSE.md /app/testrail-prometheus-exporter
 COPY version.txt /app/testrail-prometheus-exporter
 
+LABEL org.opencontainers.image.title="testrail-prometheus-exporter" \
+      org.opencontainers.image.description="Prometheus exporter for TestRail test execution metrics." \
+      org.opencontainers.image.authors="Matt Carvin <matthewjcarvin@gmail.com>" \
+      org.opencontainers.image.licenses="MIT" \
+      org.opencontainers.image.source="https://github.com/mcarvin8/testrail-prometheus-exporter"
+
 # Install required dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-pip python3-venv tzdata && \
     python3 -m venv /opt/venv && \
