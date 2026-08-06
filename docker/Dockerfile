@@ -18,19 +18,16 @@ LABEL org.opencontainers.image.title="testrail-prometheus-exporter" \
 # Install required dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends tzdata && \
     rm -rf /var/lib/apt/lists/* && \
-    python3 -m venv /opt/venv && \
-    /opt/venv/bin/pip install --no-cache-dir prometheus_client requests APScheduler && \
-    /opt/venv/bin/pip list
+    pip install --no-cache-dir prometheus_client requests APScheduler && \
+    pip list
 
 # Create non-root user for running the application (numeric UID for Kubernetes runAsNonRoot)
 # Use 1001 by default; base image often has UID 1000 already, so 1001 avoids "UID is not unique"
 ARG EXPORTER_UID=1001
 RUN useradd --uid ${EXPORTER_UID} --create-home --shell /bin/bash exporter && \
-    chown -R exporter:exporter /app/testrail-prometheus-exporter /opt/venv
+    chown -R exporter:exporter /app/testrail-prometheus-exporter
 
-# Set the environment variables to use the venv
-ENV PATH="/opt/venv/bin:$PATH" \
-    TZ="UTC"
+ENV TZ="UTC"
 
 # Use numeric UID so Kubernetes can verify non-root when runAsNonRoot is set
 USER ${EXPORTER_UID}
