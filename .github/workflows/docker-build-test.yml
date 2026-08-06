@@ -1,0 +1,72 @@
+name: Docker Build & Test
+
+# Builds the Docker image and runs a smoke test on every PR targeting main
+# to catch broken builds/images before merge.
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'docker/**'
+      - 'src/**'
+      - 'README.md'
+      - 'LICENSE.md'
+      - 'version.txt'
+      - '.github/workflows/docker-build-test.yml'
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build Docker image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: ./docker/Dockerfile
+          push: false
+          load: true
+          tags: testrail-prometheus-exporter:test
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Run container smoke test
+        run: |
+          set -euo pipefail
+
+          docker run -d --name exporter-test \
+            -p 9001:9001 \
+            -e TESTRAIL_API_KEY=dummy-key \
+            -e TESTRAIL_USERNAME=dummy-user \
+            -e TESTRAIL_BASE_URL="https://example.testrail.io/index.php?/api/v2/" \
+            -e TESTRAIL_PROJECT_ID=1 \
+            testrail-prometheus-exporter:test
+
+          # Give the metrics server a moment to start (it starts before the
+          # first TestRail API call, so this works even without real creds).
+          for i in $(seq 1 10); do
+            if curl -fs http://localhost:9001/metrics > /dev/null; then
+              echo "Metrics endpoint responded successfully."
+              break
+            fi
+            if [ "$i" -eq 10 ]; then
+              echo "Metrics endpoint did not respond in time."
+              docker logs exporter-test
+              exit 1
+            fi
+            sleep 2
+          done
+
+      - name: Show container logs
+        if: always()
+        run: docker logs exporter-test || true
+
+      - name: Clean up container
+        if: always()
+        run: docker rm -f exporter-test || true

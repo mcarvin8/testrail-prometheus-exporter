@@ -1,4 +1,4 @@
-FROM ubuntu:24.04
+FROM python:3.11-slim
 
 # Set working directory to scripts
 WORKDIR /app/testrail-prometheus-exporter
@@ -16,14 +16,14 @@ LABEL org.opencontainers.image.title="testrail-prometheus-exporter" \
       org.opencontainers.image.source="https://github.com/mcarvin8/testrail-prometheus-exporter"
 
 # Install required dependencies
-RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-pip python3-venv tzdata && \
-    python3 -m venv /opt/venv && \
+RUN apt-get update && apt-get install -y --no-install-recommends tzdata && \
     rm -rf /var/lib/apt/lists/* && \
+    python3 -m venv /opt/venv && \
     /opt/venv/bin/pip install --no-cache-dir prometheus_client requests APScheduler && \
     /opt/venv/bin/pip list
 
 # Create non-root user for running the application (numeric UID for Kubernetes runAsNonRoot)
-# Use 1001 by default; Ubuntu base often has UID 1000 already, so 1001 avoids "UID is not unique"
+# Use 1001 by default; base image often has UID 1000 already, so 1001 avoids "UID is not unique"
 ARG EXPORTER_UID=1001
 RUN useradd --uid ${EXPORTER_UID} --create-home --shell /bin/bash exporter && \
     chown -R exporter:exporter /app/testrail-prometheus-exporter /opt/venv
