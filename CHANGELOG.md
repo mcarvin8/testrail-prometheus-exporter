@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/mcarvin8/testrail-prometheus-exporter/compare/v1.1.5...v1.2.0) (2026-08-06)
+
+
+### Features
+
+* switch Docker base image to python:3.11-slim, add PR build/test workflow ([#17](https://github.com/mcarvin8/testrail-prometheus-exporter/issues/17)) ([f3b16c6](https://github.com/mcarvin8/testrail-prometheus-exporter/commit/f3b16c64993cbf47a81eb3084d5e96dc35f9abfc))
+
 ## [1.1.5](https://github.com/mcarvin8/testrail-prometheus-exporter/compare/v1.1.4...v1.1.5) (2026-05-26)
 
 
